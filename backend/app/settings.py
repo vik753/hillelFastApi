@@ -1,14 +1,32 @@
+from builtins import property, str
 from functools import lru_cache
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class CoreSettings(BaseSettings):
     APP_NAME: str = "HoroShop"
     DEBUG: bool = False
 
+    model_config = SettingsConfigDict(env_file=".env")
 
-class Settings(CoreSettings):
+
+class PostgresSettings(BaseSettings):
+    PGHOST: str
+    PGDATABASE: str
+    PGUSER: str
+    PGPASSWORD: str
+    PGPORT: int = 5432
+
+    @property
+    def DATABASE_ASYNC_URL(self) -> str:
+        return (
+            f"postgresql+asyncpg://{self.PGUSER}:{self.PGPASSWORD}@"
+            f"{self.PGHOST}:{self.PGPORT}/{self.PGDATABASE}"
+        )
+
+
+class Settings(CoreSettings, PostgresSettings):
     pass
 
 
